@@ -1,0 +1,25 @@
+name: hybrid_app_shell
+description: Native Shell که فقط وب‌اپ Next.js را نمایش می‌دهد و امکانات Native/Push را فراهم می‌کند.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.7.0
+  firebase_core: ^2.27.0
+  firebase_messaging: ^14.7.0
+  geolocator: ^11.0.0
+  image_picker: ^1.1.0
+  file_picker: ^6.2.0
+  permission_handler: ^11.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
