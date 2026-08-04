@@ -1,31 +1,64 @@
-name: hybrid_app_shell
-description: Native Shell که فقط وب‌اپ Next.js را نمایش می‌دهد و امکانات Native/Push را فراهم می‌کند.
-publish_to: "none"
+name: Build Android APK
 
-version: 1.0.0+1
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "mobile_flutter/**"
 
-environment:
-  sdk: ">=3.0.0 <4.0.0"
+  workflow_dispatch:
 
-dependencies:
-  flutter:
-    sdk: flutter
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-  webview_flutter: ^4.7.0
+    defaults:
+      run:
+        working-directory: mobile_flutter
 
-  firebase_core: ^2.27.0
-  firebase_messaging: ^14.7.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  # سازگارتر با Flutter 3.24.0
-  geolocator: ^10.1.0
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
 
-  image_picker: ^1.1.0
-  file_picker: ^6.2.0
-  permission_handler: ^11.3.0
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.0"
+          channel: stable
+          cache: false
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
+      - name: Flutter doctor
+        run: flutter doctor -v
 
-flutter:
-  uses-material-design: true
+      - name: Clean Flutter project
+        run: |
+          flutter clean
+          rm -rf android/.gradle
+          rm -rf ~/.gradle/caches
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Check dependencies
+        run: flutter pub deps | grep geolocator || true
+
+      - name: Analyze
+        run: flutter analyze || true
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-app-release-apk
+          path: mobile_flutter/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
