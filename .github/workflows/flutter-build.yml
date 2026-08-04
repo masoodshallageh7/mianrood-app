@@ -1,64 +1,114 @@
 name: Build Android APK
 
+
 on:
+
   push:
     branches:
       - main
+
     paths:
       - "mobile_flutter/**"
 
+
   workflow_dispatch:
 
+
+
 jobs:
+
   build:
+
     runs-on: ubuntu-latest
 
+
     defaults:
+
       run:
+
         working-directory: mobile_flutter
 
+
+
     steps:
+
+
       - name: Checkout
+
         uses: actions/checkout@v4
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+
+      - name: Setup Java
+
+        uses: actions/setup-java@v4
+
         with:
+
+          distribution: temurin
+
+          java-version: "17"
+
+
+
+      - name: Setup Flutter
+
+        uses: subosito/flutter-action@v2
+
+        with:
+
           flutter-version: "3.24.0"
+
           channel: stable
+
           cache: false
 
+
+
       - name: Flutter doctor
+
         run: flutter doctor -v
 
-      - name: Clean Flutter project
+
+
+      - name: Clean
+
         run: |
+
           flutter clean
+
           rm -rf android/.gradle
+
           rm -rf ~/.gradle/caches
 
-      - name: Get dependencies
+
+
+      - name: Pub get
+
         run: flutter pub get
 
-      - name: Check dependencies
+
+
+      - name: Check packages
+
         run: flutter pub deps | grep geolocator || true
 
-      - name: Analyze
-        run: flutter analyze || true
 
-      - name: Build release APK
+
+      - name: Build APK
+
         run: flutter build apk --release
 
-      - name: Upload APK artifact
+
+
+      - name: Upload APK
+
         uses: actions/upload-artifact@v4
+
         with:
+
           name: hybrid-app-release-apk
+
           path: mobile_flutter/build/app/outputs/flutter-apk/app-release.apk
+
           retention-days: 30
